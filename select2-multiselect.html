@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select2 Multiselect with Checkbox</title>
+
+    <!-- jQuery -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+
+    <!-- Select2 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+    <!-- Select2 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h3 {
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 24px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .select-wrapper {
+            margin-bottom: 20px;
+        }
+
+        /* Custom Select2 Styling */
+        .select2-container--default .select2-selection--multiple {
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 8px 12px;
+            min-height: 50px;
+            transition: all 0.3s ease;
+        }
+
+        .select2-container--default.select2-container--focus .select2-selection--multiple {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .select2-selection__rendered {
+            display: flex !important;
+            align-items: center;
+            padding: 0 !important;
+        }
+
+        .select2-container--default .select2-selection--multiple .select2-selection__choice {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 8px;
+            padding: 6px 12px;
+            color: white;
+            font-size: 14px;
+            margin: 4px;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+            color: white;
+            margin-right: 8px;
+            font-size: 18px;
+            border: none;
+            background: transparent;
+            transition: transform 0.2s;
+        }
+
+        .select2-container--default .select2-selection--multiple .select2-selection__choice__remove:hover {
+            color: white;
+            transform: scale(1.2);
+        }
+
+        /* Dropdown Styling */
+        .select2-dropdown {
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .select2-search--dropdown {
+            padding: 12px;
+            background: #f8f9fa;
+        }
+
+        .select2-search--dropdown .select2-search__field {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .select2-search--dropdown .select2-search__field:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        /* Checkbox style in dropdown */
+        .select2-results__option {
+            padding: 12px 16px;
+            transition: all 0.2s;
+            position: relative;
+            padding-left: 40px;
+        }
+
+        .select2-results__option:before {
+            content: "";
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            border: 2px solid #667eea;
+            border-radius: 4px;
+            background: white;
+            transition: all 0.2s;
+        }
+
+        .select2-results__option[aria-selected=true]:before {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: #667eea;
+        }
+
+        .select2-results__option[aria-selected=true]:after {
+            content: "✓";
+            position: absolute;
+            left: 19px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .select2-results__option--highlighted {
+            background: #f0f4ff !important;
+            color: #333 !important;
+        }
+
+        /* Placeholder and count text */
+        .select2-selection__placeholder {
+            color: #999;
+            font-size: 14px;
+        }
+
+        .selection-count {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .info-text {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .selected-items {
+            margin-top: 25px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            display: none;
+        }
+
+        .selected-items.show {
+            display: block;
+        }
+
+        .selected-items h4 {
+            color: #333;
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+
+        .selected-items ul {
+            list-style: none;
+        }
+
+        .selected-items li {
+            padding: 8px 12px;
+            background: white;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            color: #555;
+            font-size: 14px;
+        }
+
+        /* Style for Select All option */
+        .select2-results__option[data-select2-id*="all"] {
+            font-weight: 600;
+            color: #667eea;
+            border-bottom: 2px solid #e0e0e0;
+            margin-bottom: 8px;
+        }
+
+        .select2-results__option[data-select2-id*="all"]:before {
+            border-color: #667eea;
+            border-width: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h3>🍎 Select Your Favorite Fruits</h3>
+        
+        <div class="select-wrapper">
+            <select id="mySelect" multiple="multiple" style="width: 100%;">
+                <option value="all">Select All</option>
+                <option value="1">🍎 Apple</option>
+                <option value="2">🍌 Banana</option>
+                <option value="3">🥭 Mango</option>
+                <option value="4">🍊 Orange</option>
+                <option value="5">🍍 Pineapple</option>
+                <option value="6">🍇 Grapes</option>
+                <option value="7">🍓 Strawberry</option>
+                <option value="8">🍉 Watermelon</option>
+            </select>
+        </div>
+
+        <div class="info-text">
+            Click to select multiple fruits. Search to filter options.
+        </div>
+
+        <div class="selected-items" id="selectedItems">
+            <h4>Selected Fruits:</h4>
+            <ul id="selectedList"></ul>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function () {
+            $("#mySelect").select2({
+                placeholder: "Select Fruits",
+                allowClear: true,
+                closeOnSelect: false,
+                minimumResultsForSearch: 0
+            });
+
+            function updateCount() {
+                let selectedValues = $("#mySelect").val() || [];
+                
+                // Check if "Select All" is in the selected values
+                let hasSelectAll = selectedValues.includes('all');
+                
+                // Get total count including "Select All" if selected
+                let count = selectedValues.length;
+                
+                if (count === 0) {
+                    $(".select2-selection__rendered").html('<span class="select2-selection__placeholder">Select Fruits</span>');
+                    $("#selectedItems").removeClass('show');
+                } else {
+                    $(".select2-selection__rendered").html('<span class="selection-count">' + count + ' item' + (count > 1 ? 's' : '') + ' selected</span>');
+                    
+                    // Update selected items list - show all including Select All
+                    let data = $("#mySelect").select2('data');
+                    let listHtml = '';
+                    data.forEach(function(item) {
+                        listHtml += '<li>' + item.text + '</li>';
+                    });
+                    $("#selectedList").html(listHtml);
+                    $("#selectedItems").addClass('show');
+                }
+            }
+
+            $("#mySelect").on("change", function (e) {
+                let selectedValues = $(this).val() || [];
+                
+                // If "Select All" is selected
+                if (selectedValues.includes('all')) {
+                    // Get all option values except "all"
+                    let allValues = [];
+                    $("#mySelect option").each(function() {
+                        if ($(this).val() !== 'all') {
+                            allValues.push($(this).val());
+                        }
+                    });
+                    
+                    // Check if all items are already selected
+                    let allSelected = allValues.every(val => selectedValues.includes(val));
+                    
+                    if (allSelected) {
+                        // Deselect all
+                        $("#mySelect").val(null).trigger('change.select2');
+                    } else {
+                        // Select all
+                        $("#mySelect").val(allValues).trigger('change.select2');
+                    }
+                    return;
+                }
+                
+                updateCount();
+            });
+
+            // Initial check for "Select All" checkbox state
+            $("#mySelect").on("select2:open", function() {
+                let selectedValues = $("#mySelect").val() || [];
+                let allValues = [];
+                $("#mySelect option").each(function() {
+                    if ($(this).val() !== 'all') {
+                        allValues.push($(this).val());
+                    }
+                });
+                
+                // If all items are selected, mark "Select All" as selected
+                let allSelected = allValues.length > 0 && allValues.every(val => selectedValues.includes(val));
+                if (allSelected) {
+                    $(".select2-results__option[data-select2-id*='all']").attr('aria-selected', 'true');
+                } else {
+                    $(".select2-results__option[data-select2-id*='all']").attr('aria-selected', 'false');
+                }
+            });
+
+            updateCount();
+        });
+    </script>
+
+</body>
+</html>
